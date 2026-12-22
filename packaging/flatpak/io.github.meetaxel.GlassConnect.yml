@@ -1,0 +1,63 @@
+# Flatpak manifest for Glass Connect.
+#
+# Local build (network allowed, because npm fetches its packages):
+#   flatpak install flathub org.electronjs.Electron2.BaseApp//24.08
+#   flatpak-builder --user --install --force-clean --share=network build-dir \
+#     packaging/flatpak/io.github.meetaxel.GlassConnect.yml
+#
+# Flathub requires an offline build. Before submitting, generate the npm
+# sources and switch the npm commands to --offline:
+#   flatpak-node-generator npm package-lock.json -o node-sources.json
+#   flatpak-node-generator npm desktop/package-lock.json -o desktop/node-sources.json
+# then add them to the module's sources.
+#
+# This manifest has not been built yet. The .deb, AppImage and snap in the
+# v1 release are the tested packages.
+app-id: io.github.meetaxel.GlassConnect
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+base: org.electronjs.Electron2.BaseApp
+base-version: '24.08'
+command: glass-connect.sh
+separate-locales: false
+finish-args:
+  # Interface and media: window, GPU, session bus
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Devices are discovered and files travel over the local network
+  - --share=network
+  # Files are sent from and saved to wherever the user picks them
+  - --filesystem=home
+  # The daemon this app drives
+  - --talk-name=org.kde.kdeconnect
+  # Transfer progress jobs, the same interfaces KDE's own programs use
+  - --talk-name=org.kde.kuiserver
+  - --talk-name=org.kde.JobViewServer
+  # Tray icon
+  - --talk-name=org.kde.StatusNotifierWatcher
+  # Desktop wallpaper and accent colour are read with gsettings
+  - --filesystem=xdg-run/dconf
+  - --talk-name=ca.desrt.dconf
+  - --env=ELECTRON_OZONE_PLATFORM_HINT=auto
+modules:
+  - name: glass-connect
+    buildsystem: simple
+    build-commands:
+      - npm ci --prefix . --include=dev
+      - npm run build
+      - npm ci --prefix desktop --omit=dev
+      - install -d /app/glass-connect
+      - cp -r dist desktop/main.js desktop/preload.cjs desktop/lib desktop/assets desktop/node_modules desktop/package.json /app/glass-connect/
+      - install -Dm755 packaging/flatpak/glass-connect.sh /app/bin/glass-connect.sh
+      - install -Dm644 packaging/flatpak/io.github.meetaxel.GlassConnect.desktop /app/share/applications/io.github.meetaxel.GlassConnect.desktop
+      - install -Dm644 packaging/flatpak/io.github.meetaxel.GlassConnect.metainfo.xml /app/share/metainfo/io.github.meetaxel.GlassConnect.metainfo.xml
+      - install -Dm644 packaging/flatpak/icons/io.github.meetaxel.GlassConnect-512.png /app/share/icons/hicolor/512x512/apps/io.github.meetaxel.GlassConnect.png
+      - install -Dm644 packaging/flatpak/icons/io.github.meetaxel.GlassConnect-256.png /app/share/icons/hicolor/256x256/apps/io.github.meetaxel.GlassConnect.png
+      - install -Dm644 packaging/flatpak/icons/io.github.meetaxel.GlassConnect-128.png /app/share/icons/hicolor/128x128/apps/io.github.meetaxel.GlassConnect.png
+    sources:
+      - type: git
+        url: https://github.com/meetaxel/glass-connect.git
+        tag: v1

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=Glass Connect
+Comment=A liquid glass front end for KDE Connect
+Exec=glass-connect.sh %U
+Terminal=false
+Type=Application
+Icon=io.github.meetaxel.GlassConnect
+Categories=Network;Utility;
+Keywords=kdeconnect;phone;notifications;sms;
+StartupNotify=true
+StartupWMClass=glass-connect

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.meetaxel.GlassConnect</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Glass Connect</name>
+  <summary>A liquid glass front end for KDE Connect</summary>
+  <developer id="io.github.meetaxel">
+    <name>Glass Connect contributors</name>
+  </developer>
+  <description>
+    <p>
+      Glass Connect is a separate desktop front end for KDE Connect. It talks to the
+      kdeconnectd daemon on your session bus, so it uses the pairings and plugins your
+      phone already has instead of opening a second connection of its own.
+    </p>
+    <p>What it does:</p>
+    <ul>
+      <li>Lists paired and nearby devices with battery and connectivity state</li>
+      <li>Mirrors the phone's notifications, with reply and dismiss</li>
+      <li>Reads and sends SMS from the desktop</li>
+      <li>Browses the phone's storage, sends and receives files</li>
+      <li>Controls media playback and volume per device</li>
+      <li>Works as a trackpad, keyboard and remote for the phone</li>
+    </ul>
+    <p>
+      Glass Connect is not part of KDE and is not affiliated with or endorsed by the KDE
+      community. It needs KDE Connect installed and running on the same machine.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.meetaxel.GlassConnect.desktop</launchable>
+  <url type="homepage">https://github.com/meetaxel/glass-connect</url>
+  <url type="bugtracker">https://github.com/meetaxel/glass-connect/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The control view: devices, notifications, media and quick actions</caption>
+      <image>https://raw.githubusercontent.com/meetaxel/glass-connect/main/docs/screenshots/control.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Messages, with a pairing request from a nearby device</caption>
+      <image>https://raw.githubusercontent.com/meetaxel/glass-connect/main/docs/screenshots/messages.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Files and trackpad</caption>
+      <image>https://raw.githubusercontent.com/meetaxel/glass-connect/main/docs/screenshots/files-trackpad.png</image>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="1.0.0" date="2026-12-23">
+      <description>
+        <p>First release: devices, notifications, messages, files, media, remote input and a tray.</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>Network</category>
+    <category>Utility</category>
+  </categories>
+  <keywords>
+    <keyword>kdeconnect</keyword>
+    <keyword>phone</keyword>
+    <keyword>notifications</keyword>
+    <keyword>sms</keyword>
+    <keyword>file transfer</keyword>
+  </keywords>
+</component>
