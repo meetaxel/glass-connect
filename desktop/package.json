@@ -1,7 +1,7 @@
 {
   "name": "glass-connect",
   "productName": "Glass Connect",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A liquid glass front end for KDE Connect",
   "homepage": "https://kdeconnect.kde.org",
   "author": "Glass Connect contributors <glass-connect@localhost>",
