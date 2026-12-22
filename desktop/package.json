@@ -47,9 +47,7 @@
       "executableName": "glass-connect",
       "icon": "assets/icons",
       "synopsis": "Liquid glass front end for KDE Connect",
-      "maintainer": "Glass Connect contributors <glass-connect@localhost>",
-      "desktopName": "glass-connect.desktop",
-      "syncDesktopName": true
+      "maintainer": "Glass Connect contributors <glass-connect@localhost>"
     },
     "deb": {
       "depends": [
