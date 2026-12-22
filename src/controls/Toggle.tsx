@@ -7,7 +7,7 @@ const KNOB = { width: 32, height: 23 };
 const LENS_SIZE = { width: 46, height: 34 };
 const INSET = 2.5;
 const TRAVEL = TRACK.width - KNOB.width - INSET * 2;
-const LENS = { bezel: 15, depth: 20, magnify: 1.05, blur: 0, saturate: 1.2, dispersion: 0.05 };
+const LENS = { bezel: 15, depth: 16, magnify: 1.04, blur: 0, saturate: 1.15, dispersion: 0.025 };
 
 interface ToggleProps {
   checked: boolean;

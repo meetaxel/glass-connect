@@ -21,9 +21,13 @@ It is not part of KDE and is not affiliated with or endorsed by the KDE communit
 - **Tray**: keeps running in the tray, with quick access to paired devices.
 - **Look**: glass panels over your own wallpaper, light and dark.
 
-| Messages | Files and trackpad |
+| Messages | Files |
 | --- | --- |
-| ![Messages, with a pairing request](docs/screenshots/messages.png) | ![Files and trackpad](docs/screenshots/files-trackpad.png) |
+| ![Messages, with a conversation open](docs/screenshots/messages.png) | ![Files: the phone's storage, ready to send](docs/screenshots/files.png) |
+
+| Trackpad | Settings |
+| --- | --- |
+| ![Trackpad](docs/screenshots/trackpad.png) | ![Settings](docs/screenshots/settings.png) |
 
 ## Requirements
 

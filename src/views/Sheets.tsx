@@ -5,7 +5,7 @@ import { Sheet } from "@/controls/Sheet";
 import { Slider } from "@/controls/Slider";
 import { Tabs } from "@/controls/Tabs";
 import { Toggle } from "@/controls/Toggle";
-import { DEVICE_GLYPH, Icon } from "@/icons/Icon";
+import { DeviceIcon, Icon } from "@/icons/Icon";
 import { featureText, groupFeatures } from "@/lib/features";
 import { setPrefs, usePrefs, useTone, type ToneChoice, type WallpaperChoice } from "@/lib/prefs";
 import { PICTURES } from "@/lib/wallpapers";
@@ -333,7 +333,7 @@ export function IncomingPair() {
     <Sheet open={!!device} onClose={decline} title="Pairing request" alert width={390}>
       {d && (
         <div className="flex flex-col items-center px-8 py-8 text-center">
-          <Icon name={DEVICE_GLYPH[d.kind]} size={56} />
+          <DeviceIcon kind={d.kind} size={56} />
           <h2 className="mt-3 text-title font-semibold">{d.name} wants to pair</h2>
           <p className="mt-1.5 mb-5 text-ink/75">Accept only if it shows the same key.</p>
           {d.verificationKey && <Key value={d.verificationKey} />}

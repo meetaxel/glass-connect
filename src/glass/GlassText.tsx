@@ -49,9 +49,9 @@ export function GlassText({ children, size, weight = 600, className }: GlassText
   useEffect(() => {
     if (!cut || !pane.current || !canRefract) return;
     const lens = new LensFilter("text", cut.width, cut.height, cut.map, cut.reach, {
-      blur: 1.1,
-      saturate: 1.35,
-      dispersion: 0.05,
+      blur: 0.8,
+      saturate: 1.3,
+      dispersion: 0.025,
     });
     pane.current.style.setProperty("--lens", `url(#${lens.id})`);
     return () => {

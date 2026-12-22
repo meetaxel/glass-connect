@@ -1,7 +1,7 @@
 import { act, useApp } from "@/backend/store";
 import type { Device, DeviceKind } from "@/backend/types";
 import { Glass } from "@/glass/Glass";
-import { Battery, DEVICE_GLYPH, Icon } from "@/icons/Icon";
+import { Battery, DeviceIcon, Icon } from "@/icons/Icon";
 import { cn } from "@/utils/cn";
 import { WindowButtons } from "./Toolbar";
 
@@ -99,7 +99,7 @@ function Row({ device: d, on, onSelect }: { device: Device; on: boolean; onSelec
             on ? "bg-accent text-white shadow-[inset_0_1px_0.5px_rgb(255_255_255/0.4)]" : "bg-ink/10",
           )}
         >
-          <Icon name={DEVICE_GLYPH[d.kind]} size={21} />
+          <DeviceIcon kind={d.kind} size={21} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold">{d.name}</span>

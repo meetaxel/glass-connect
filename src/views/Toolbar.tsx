@@ -2,7 +2,7 @@ import { act, backend, isActive, useApp } from "@/backend/store";
 import type { Device } from "@/backend/types";
 import { Tabs, type TabItem } from "@/controls/Tabs";
 import { Glass } from "@/glass/Glass";
-import { DEVICE_GLYPH, Icon, type GlyphName } from "@/icons/Icon";
+import { DeviceIcon, Icon, type GlyphName } from "@/icons/Icon";
 import { cn } from "@/utils/cn";
 
 export type View = "control" | "messages" | "files" | "trackpad";
@@ -42,7 +42,7 @@ export function Toolbar({ device, view, onView, narrow, phone, onDevices, onOpti
       <div className="flex min-w-0">
         {narrow && (
           <Glass as="button" radius="full" className="h-[46px] min-w-0" contentClassName="flex items-center gap-2 px-4" aria-label="Show devices" onClick={onDevices}>
-            <Icon name={device ? DEVICE_GLYPH[device.kind] : "device_phone_portrait"} size={20} />
+            <DeviceIcon kind={device?.kind ?? "phone"} size={20} />
             {phone && <b className="truncate font-semibold">{device?.name ?? "Devices"}</b>}
             <Icon name="chevron_down" size={12} className="opacity-70" />
           </Glass>

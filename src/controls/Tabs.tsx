@@ -26,7 +26,7 @@ const LOOKS = {
   inset: { width: 92, height: 36, bulge: 5 },
 };
 
-const LENS = { bezel: 13, depth: 19, magnify: 1.1, blur: 0, saturate: 1.2, dispersion: 0.05 };
+const LENS = { bezel: 13, depth: 14, magnify: 1.05, blur: 0, saturate: 1.15, dispersion: 0.025 };
 
 /**
  * A segmented bar whose selection is a drop of glass. It lifts off, magnifies the
