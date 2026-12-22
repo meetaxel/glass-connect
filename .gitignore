@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+desktop/ui/
+desktop/release/
+release/
+
+# Local settings and logs
+*.log
+npm-debug.log*
+.vite/
+*.tsbuildinfo
+
+# Editors and OS files
+.DS_Store
+.idea/
+.vscode/

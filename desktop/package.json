@@ -1,0 +1,87 @@
+{
+  "name": "glass-connect",
+  "productName": "Glass Connect",
+  "version": "1.0.0",
+  "description": "A liquid glass front end for KDE Connect",
+  "homepage": "https://kdeconnect.kde.org",
+  "author": "Glass Connect contributors <glass-connect@localhost>",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "start": "npm run ui && electron .",
+    "ui": "npm --prefix .. run build && mkdir -p ui && cp ../dist/index.html ui/index.html",
+    "test": "node --test test/",
+    "dist": "npm run ui && electron-builder --linux deb --publish never",
+    "dist:appimage": "npm run ui && electron-builder --linux AppImage --publish never",
+    "dist:snap": "npm run ui && electron-builder --linux snap --publish never"
+  },
+  "build": {
+    "appId": "io.github.glassconnect",
+    "productName": "Glass Connect",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.js",
+      "preload.cjs",
+      "lib/**/*.js",
+      "ui/index.html",
+      "assets/*.png",
+      "package.json"
+    ],
+    "npmRebuild": false,
+    "electronLanguages": [
+      "en-US"
+    ],
+    "asar": true,
+    "linux": {
+      "target": [
+        "deb",
+        "AppImage",
+        "snap"
+      ],
+      "category": "Network",
+      "executableName": "glass-connect",
+      "icon": "assets/icons",
+      "synopsis": "Liquid glass front end for KDE Connect",
+      "maintainer": "Glass Connect contributors <glass-connect@localhost>",
+      "desktopName": "glass-connect.desktop",
+      "syncDesktopName": true
+    },
+    "deb": {
+      "depends": [
+        "kdeconnect",
+        "libgtk-3-0t64 | libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0t64 | libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0"
+      ],
+      "recommends": [
+        "sshfs",
+        "libayatana-appindicator3-1"
+      ]
+    },
+    "snap": {
+      "grade": "stable",
+      "confinement": "classic",
+      "summary": "Liquid glass front end for KDE Connect",
+      "description": "A separate desktop front end for KDE Connect. It talks to kdeconnectd over D-Bus to show notifications, messages, files, media and remote control in one window.",
+      "title": "Glass Connect"
+    }
+  },
+  "dependencies": {
+    "dbus-next": "^0.10.2"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
