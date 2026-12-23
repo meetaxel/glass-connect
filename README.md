@@ -25,9 +25,7 @@ It is not part of KDE and is not affiliated with or endorsed by the KDE communit
 | --- | --- |
 | ![Messages, with a conversation open](docs/screenshots/messages.png) | ![Files: the phone's storage, ready to send](docs/screenshots/files.png) |
 
-| Trackpad | Settings |
-| --- | --- |
-| ![Trackpad](docs/screenshots/trackpad.png) | ![Settings](docs/screenshots/settings.png) |
+![Trackpad, driving the phone's pointer](docs/screenshots/trackpad.png)
 
 ## Requirements
 
