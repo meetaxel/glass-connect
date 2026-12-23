@@ -44,7 +44,7 @@ Glass Connect does not ship a KDE Connect daemon. It is a front end for the one 
 | [v1.1.0](https://github.com/meetaxel/glass-connect/releases/tag/v1.1.0) | Reworked glass controls, icons, toolbar and sheets, plus a cleaner sidebar and empty states. |
 | [v1.0.0](https://github.com/meetaxel/glass-connect/releases/tag/v1.0.0) | First release, the original interface. |
 
-Both are built and packaged on their own; package files carry the version in their names. `main` holds v1.2.0.
+Each release is built and packaged on its own; package files carry the version in their names. `main` holds v1.2.0.
 
 ## Install from a release
 
