@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { DeviceKind, FileEntry } from "@/backend/types";
+import type { FileEntry } from "@/backend/types";
 import { cn } from "@/utils/cn";
 import { GLYPHS, type GlyphName } from "./glyphs";
 
@@ -9,45 +9,6 @@ export function Icon({ name, size = 18, className }: { name: GlyphName; size?: n
   return (
     <svg viewBox="0 0 56 56" width={size} height={size} fill="currentColor" className={cn("shrink-0", className)} aria-hidden>
       <path d={GLYPHS[name]} />
-    </svg>
-  );
-}
-
-/**
- * Device glyphs, drawn to sit with the rest of the set: a solid body with the
- * screen knocked out, on the same 56 unit grid. Even-odd fill does the knocking.
- */
-const DEVICES: Record<DeviceKind, string> = {
-  phone:
-    "M23.5 4h9a5.5 5.5 0 0 1 5.5 5.5v37A5.5 5.5 0 0 1 32.5 52h-9A5.5 5.5 0 0 1 18 46.5v-37A5.5 5.5 0 0 1 23.5 4z" +
-    "M24.4 9.2h7.2a3.2 3.2 0 0 1 3.2 3.2v31.2a3.2 3.2 0 0 1-3.2 3.2h-7.2a3.2 3.2 0 0 1-3.2-3.2V12.4a3.2 3.2 0 0 1 3.2-3.2z" +
-    "M25.45 6.6h5.1a.85.85 0 0 1 0 1.7h-5.1a.85.85 0 0 1 0-1.7z" +
-    "M25.45 48.7h5.1a.85.85 0 0 1 0 1.7h-5.1a.85.85 0 0 1 0-1.7z",
-  tablet:
-    "M17 6h22a5 5 0 0 1 5 5v34a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5z" +
-    "M18.8 11.5h18.4a3 3 0 0 1 3 3v27a3 3 0 0 1-3 3H18.8a3 3 0 0 1-3-3v-27a3 3 0 0 1 3-3z" +
-    "M28 7.7a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z",
-  laptop:
-    "M13.5 10h29a3.5 3.5 0 0 1 3.5 3.5v20a3.5 3.5 0 0 1-3.5 3.5h-29A3.5 3.5 0 0 1 10 33.5v-20A3.5 3.5 0 0 1 13.5 10z" +
-    "M15.4 13.2h25.2a2.2 2.2 0 0 1 2.2 2.2v15.4a2.2 2.2 0 0 1-2.2 2.2H15.4a2.2 2.2 0 0 1-2.2-2.2V15.4a2.2 2.2 0 0 1 2.2-2.2z" +
-    "M5 40h46l1.6 4.8A2.6 2.6 0 0 1 50.1 48H5.9a2.6 2.6 0 0 1-2.5-3.2L5 40z" +
-    "M25.2 40h5.6a.9.9 0 0 1 0 1.8h-5.6a.9.9 0 0 1 0-1.8z",
-  desktop:
-    "M9.5 10h37a3.5 3.5 0 0 1 3.5 3.5v22a3.5 3.5 0 0 1-3.5 3.5h-37A3.5 3.5 0 0 1 6 35.5v-22A3.5 3.5 0 0 1 9.5 10z" +
-    "M11.6 13.4h32.8a2.2 2.2 0 0 1 2.2 2.2v17a2.2 2.2 0 0 1-2.2 2.2H11.6a2.2 2.2 0 0 1-2.2-2.2v-17a2.2 2.2 0 0 1 2.2-2.2z" +
-    "M25.2 39h5.6v6.5h-5.6z" +
-    "M17.6 45.5h20.8a1.6 1.6 0 0 1 0 3.2H17.6a1.6 1.6 0 0 1 0-3.2z",
-  tv:
-    "M7.5 12h41a3.5 3.5 0 0 1 3.5 3.5v20a3.5 3.5 0 0 1-3.5 3.5h-41A3.5 3.5 0 0 1 4 35.5v-20A3.5 3.5 0 0 1 7.5 12z" +
-    "M9.7 15.4h36.6a2.2 2.2 0 0 1 2.2 2.2v14.8a2.2 2.2 0 0 1-2.2 2.2H9.7a2.2 2.2 0 0 1-2.2-2.2V17.6a2.2 2.2 0 0 1 2.2-2.2z" +
-    "M24.4 39h7.2v5h-7.2z" +
-    "M18.5 44h19a1.5 1.5 0 0 1 0 3h-19a1.5 1.5 0 0 1 0-3z",
-};
-
-export function DeviceIcon({ kind, size = 18, className }: { kind: DeviceKind; size?: number; className?: string }) {
-  return (
-    <svg viewBox="0 0 56 56" width={size} height={size} fill="currentColor" fillRule="evenodd" className={cn("shrink-0", className)} aria-hidden>
-      <path d={DEVICES[kind]} />
     </svg>
   );
 }

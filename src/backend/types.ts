@@ -165,6 +165,8 @@ export interface DesktopInfo {
   /** Side of the title bar the window buttons sit on, as set in GNOME. */
   buttons: { side: "left" | "right"; order: ("minimize" | "maximize" | "close")[] };
   maximized: boolean;
+  /** What this computer is, to draw it. */
+  chassis: "laptop" | "desktop";
   startAtLogin: boolean;
   keepInTray: boolean;
   version: string;

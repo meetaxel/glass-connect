@@ -103,6 +103,16 @@ export function parseButtons(layout) {
   return { side, order: order.length ? order : ["close"] };
 }
 
+/* ---------- Hardware ---------- */
+
+/** The firmware's word on what kind of case this is: portables, notebooks, convertibles. */
+const PORTABLE = new Set([8, 9, 10, 11, 14, 30, 31, 32]);
+
+export async function chassis(file = "/sys/class/dmi/id/chassis_type") {
+  const type = Number(await readFile(file, "utf8").catch(() => ""));
+  return PORTABLE.has(type) ? "laptop" : "desktop";
+}
+
 /* ---------- Starting at login ---------- */
 
 const autostart = () => join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "autostart/glass-connect.desktop");

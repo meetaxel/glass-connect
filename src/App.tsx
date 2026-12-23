@@ -253,7 +253,7 @@ function DropTarget({ device }: { device: Device }) {
             exit={{ scale: 0.85, "--mat": 0 } as never}
             transition={{ type: "spring", stiffness: 420, damping: 24 }}
           >
-            <Glass material="clear" radius="full" optics={{ bezel: 60, depth: 90 }} className="size-[260px]" contentClassName="grid place-content-center justify-items-center gap-3 px-8 text-center">
+            <Glass material="clear" radius="full" optics={{ bezel: 60, depth: 90, blur: 10 }} className="size-[260px]" contentClassName="grid place-content-center justify-items-center gap-3 px-8 text-center">
               <Icon name="tray_arrow_down_fill" size={52} />
               <p className="text-head font-semibold">Drop to send to {device.name}</p>
             </Glass>

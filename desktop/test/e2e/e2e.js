@@ -24,7 +24,7 @@ async function open(name) {
   const bus = new Bus(`unix:path=${work}/${name}/bus`);
   await until(`${name} on the bus`, () => bus.hasOwner(SERVICE));
   const transfers = new Transfers(bus);
-  const kde = new KdeConnect({ bus, transfers });
+  const kde = new KdeConnect({ bus, transfers, readClipboard: async () => `copied on ${name}` });
   const events = [];
   kde.on("event", (e) => events.push(e));
   kde.on("trouble", (e) => console.log("   trouble:", e.text ?? e.message));
@@ -49,7 +49,17 @@ const pocket = await open("pocket");
 console.log(`KDE Connect ${desk.kde.daemon.version}\n`);
 
 await check("finds the other device on the network", async () => {
-  const d = await until("discovery", () => desk.only());
+  // On a virtual cable with no latency, KDE Connect 25.04 can miss the other side's
+  // identity during the TLS handshake until more data arrives. A pairing request,
+  // withdrawn at once, is harmless and wakes it. Real Wi-Fi is never that fast.
+  if (!(await until("discovery", () => desk.only(), 3000).catch(() => null))) {
+    const them = (await until("the other side", () => pocket.only())).id;
+    await pocket.kde.act({ type: "pair", device: them });
+    await wait(500);
+    await pocket.kde.act({ type: "reject-pair", device: them });
+    console.log("      (nudged the link)");
+  }
+  const d = await until("discovery", () => desk.only()?.pair === "none" && desk.only());
   assert.equal(d.name, "pocket");
   assert.equal(d.pair, "none");
   assert.equal(d.reachable, true);
@@ -58,7 +68,7 @@ await check("finds the other device on the network", async () => {
 
 await check("asks to pair, and the other side sees the same key", async () => {
   await desk.kde.act({ type: "pair", device: pocket.self });
-  const mine = await until("requested", () => desk.only().pair === "requested" && desk.only());
+  const mine = await until("requested", () => desk.only().pair === "requested" && desk.only().verificationKey && desk.only());
   const theirs = await until("incoming", () => pocket.only()?.pair === "incoming" && pocket.only());
   assert.match(mine.verificationKey, /^[0-9A-F]{8}$/);
   assert.equal(mine.verificationKey, theirs.verificationKey);
@@ -179,13 +189,28 @@ await check("turns a plugin off and on again", async () => {
 
 await check("renames this computer", async () => {
   await desk.kde.act({ type: "set-name", name: "desk, renamed" });
-  await until("seen by the other side", () => pocket.only().name === "desk, renamed", 12_000);
+  const stored = desk.kde.daemon.name;
+  assert.match(stored, /^desk,? renamed$/);
+  const seen = () => pocket.only().name === stored;
+  // The rename opens a fresh link, with the same race as at discovery.
+  if (!(await until("seen", seen, 3000).catch(() => null))) await desk.kde.act({ type: "ping", device: pocket.self });
+  await until("seen by the other side", seen, 12_000);
 });
 
 await check("keeps a list of extra addresses", async () => {
   await desk.kde.act({ type: "set-addresses", addresses: ["10.77.0.2"] });
   const stored = await desk.bus.get(SERVICE, "/modules/kdeconnect", "org.kde.kdeconnect.daemon", "customDevices");
   assert.deepEqual(stored, ["10.77.0.2"]);
+});
+
+await check("asks once for storage that will not open, and keeps the reason", async () => {
+  // Desktop peers serve no files, so this fails the way a locked phone does.
+  await desk.kde.act({ type: "mount", device: pocket.self });
+  const d = await until("an answer", () => !desk.only().storage.mounting && (desk.only().storage.error || desk.only().storage.mounted) && desk.only(), 45_000);
+  await wait(2500);
+  assert.equal(desk.only().storage.mounting, false);
+  assert.equal(desk.only().storage.error, d.storage.error, "a late signal wiped the reason");
+  return d.storage.error ?? "mounted";
 });
 
 await check("explains a failure in words", async () => {

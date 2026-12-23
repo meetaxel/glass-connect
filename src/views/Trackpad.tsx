@@ -43,13 +43,14 @@ export function Trackpad({ device }: { device: Device }) {
 }
 
 const DROP = 116;
-const LENS = { bezel: 40, depth: 46, magnify: 1.28, blur: 0, saturate: 1.15, dispersion: 0.05 };
+const LENS = { bezel: 36, depth: 42, magnify: 1.18, blur: 0, saturate: 1.15, dispersion: 0.03 };
 
 /** Drag to move, click to tap, wheel to scroll. A drop of glass follows along. */
 function Pad({ device }: { device: Device }) {
   const surface = useRef<HTMLDivElement>(null);
   const [held, setHeld] = useState(false);
   const [used, setUsed] = useState(false);
+  const [over, setOver] = useState(false);
   const x = useSpring(0, { stiffness: 700, damping: 42, mass: 0.6 });
   const y = useSpring(0, { stiffness: 700, damping: 42, mass: 0.6 });
   const swell = useSpring(1, { stiffness: 500, damping: 22 });
@@ -102,7 +103,17 @@ function Pad({ device }: { device: Device }) {
         aria-label={`Trackpad for ${device.name}. Drag to move its pointer, click to tap.`}
         className="relative h-full touch-none overflow-hidden rounded-[38px]"
         onContextMenu={(e) => e.preventDefault()}
-        onPointerEnter={follow}
+        onPointerEnter={(e) => {
+          setOver(true);
+          follow(e);
+        }}
+        onPointerLeave={() => {
+          if (touch.current) return;
+          setOver(false);
+          const r = surface.current!.getBoundingClientRect();
+          x.set(r.width / 2 - DROP / 2);
+          y.set(r.height / 2 - DROP / 2);
+        }}
         onPointerDown={(e) => {
           if (e.button === 1) return click("middleclick");
           if (e.button === 2) return click("rightclick");
@@ -156,8 +167,9 @@ function Pad({ device }: { device: Device }) {
         />
         <p
           className={cn(
-            "pointer-events-none absolute inset-x-0 top-1/2 mt-20 text-center font-semibold transition-opacity duration-500",
-            used && "opacity-0",
+            // Gone while the drop is out, so the glass never passes over words.
+            "pointer-events-none absolute inset-x-0 top-1/2 mt-20 text-center font-semibold transition-opacity duration-200",
+            (used || over) && "opacity-0",
           )}
         >
           Drag to move the pointer on {device.name}

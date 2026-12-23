@@ -19,6 +19,11 @@ export const PICTURES: Record<Exclude<WallpaperChoice, "desktop">, Picture> = {
   tulips: { name: "Tulips", full: same(tulips), thumb: same(tulipsThumb) },
 };
 
+export function thumbFor(choice: WallpaperChoice, tone: Tone, desktop: string | null | undefined) {
+  if (choice === "desktop") return desktop ?? PICTURES.delta.thumb[tone];
+  return PICTURES[choice].thumb[tone];
+}
+
 /** "desktop" means the user's own wallpaper, which only the desktop app can read. */
 export function wallpaperFor(choice: WallpaperChoice, tone: Tone, desktop: string | null | undefined) {
   if (choice === "desktop") return desktop ?? PICTURES.delta.full[tone];

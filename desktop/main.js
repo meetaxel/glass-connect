@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, protocol, session, shell, Tray } from "electron";
 import { Bus } from "./lib/bus.js";
 import { KdeConnect } from "./lib/kdeconnect.js";
-import { Desktop, embeddedPreview, setStartAtLogin, startsAtLogin } from "./lib/system.js";
+import { chassis, Desktop, embeddedPreview, setStartAtLogin, startsAtLogin } from "./lib/system.js";
 import { Transfers } from "./lib/transfers.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -210,6 +210,7 @@ async function readLook() {
     accent,
     buttons,
     maximized: win?.isMaximized() ?? false,
+    chassis: await chassis(),
     startAtLogin: await startsAtLogin(),
     keepInTray: settings.keepInTray,
     version: app.getVersion(),
@@ -247,6 +248,7 @@ async function start() {
     bus,
     transfers,
     publish,
+    readClipboard: async () => clipboard.readText(),
     openPath: async (path) => {
       const problem = await shell.openPath(path);
       if (problem) throw new Error(problem);
@@ -280,7 +282,8 @@ async function start() {
     kde.act(action);
   });
   ipcMain.handle("list", (_e, device, path) => kde.list(device, path));
-  ipcMain.handle("clipboard", () => clipboard.readText().slice(0, 4000) || null);
+  // Electron 45 made the clipboard asynchronous.
+  ipcMain.handle("clipboard", async () => (await clipboard.readText()).slice(0, 4000) || null);
 
   await readLook();
   desktop.on("change", readLook);

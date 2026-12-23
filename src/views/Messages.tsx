@@ -131,7 +131,7 @@ function Thread({ device, conversation, onBack }: { device: string; conversation
 
   return (
     <Glass as="section" radius={30} className="h-full min-w-0 flex-1" aria-label={title(conversation)}>
-      <div ref={scroller} className="scroll h-full rounded-[30px] px-5 pt-[76px] pb-[74px]">
+      <div ref={scroller} className="scroll thread-scroll h-full rounded-[30px] px-5 pt-[84px] pb-[82px]">
         <div className="relative z-0 flex min-h-full flex-col justify-end">
           {messages.map((m, i) => (
             <Bubble key={m.id} message={m} before={messages[i - 1]} after={messages[i + 1]} />
@@ -205,7 +205,7 @@ function Composer({ label, onSend, disabled }: { label: string; onSend: (text: s
       nested
       radius="full"
       optics={{ blur: 2.5 }}
-      className="absolute inset-x-3 bottom-3"
+      className="glass-focus absolute inset-x-3 bottom-3"
       contentClassName="flex h-[46px] items-center gap-2 pr-[7px] pl-4.5"
       onSubmit={send as never}
     >

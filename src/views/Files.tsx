@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { act, backend, useApp } from "@/backend/store";
 import type { Device, FileEntry, Transfer } from "@/backend/types";
 import { Glass } from "@/glass/Glass";
 import { FolderIcon, Icon, PageIcon, Ring } from "@/icons/Icon";
-import { ago, bytes, stamp } from "@/lib/format";
+import { ago, bytes, shorten, stamp } from "@/lib/format";
 import { Blank } from "./States";
 
 export function Files({ device }: { device: Device }) {
@@ -69,8 +69,13 @@ function Browser({ device }: { device: Device }) {
   const [failed, setFailed] = useState(false);
   const available = device.features.some((f) => f.id === "kdeconnect_sftp" && f.active);
 
+  // Open the storage by itself once per visit. After that, only the button asks.
+  const asked = useRef("");
   useEffect(() => {
-    if (available && !storage.mounted && !storage.mounting && !storage.error) act({ type: "mount", device: device.id });
+    if (!available) asked.current = "";
+    if (!available || storage.mounted || storage.mounting || storage.error || asked.current === device.id) return;
+    asked.current = device.id;
+    act({ type: "mount", device: device.id });
   }, [available, device.id, storage.mounted, storage.mounting, storage.error]);
 
   const here = path ?? storage.places[0]?.path ?? null;
@@ -100,6 +105,14 @@ function Browser({ device }: { device: Device }) {
       <Note title="The phone's storage did not open" text={storage.error}>
         <button type="button" className="btn btn-accent mt-4" onClick={() => act({ type: "mount", device: device.id })}>
           Try again
+        </button>
+      </Note>
+    );
+  } else if (!storage.mounted && !storage.mounting && asked.current === device.id) {
+    body = (
+      <Note title="Its storage is closed" text="Open it to browse the files on this device.">
+        <button type="button" className="btn btn-accent mt-4" onClick={() => act({ type: "mount", device: device.id })}>
+          Open storage
         </button>
       </Note>
     );
@@ -157,7 +170,7 @@ function Browser({ device }: { device: Device }) {
                   <PageIcon entry={entry} size={58} />
                 )}
               </span>
-              <span className="line-clamp-2 w-full text-center text-foot leading-tight font-medium break-words">{entry.name}</span>
+              <span className="line-clamp-2 w-full text-center text-foot leading-tight font-medium [overflow-wrap:anywhere]">{shorten(entry.name)}</span>
             </button>
           </li>
         ))}

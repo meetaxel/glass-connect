@@ -4,7 +4,8 @@ import { act } from "@/backend/store";
 import type { Device, PhoneNotification } from "@/backend/types";
 import { Glass } from "@/glass/Glass";
 import { GlassText } from "@/glass/GlassText";
-import { AppIcon, DeviceIcon, Icon, SignalBars } from "@/icons/Icon";
+import { DeviceArt } from "@/icons/DeviceArt";
+import { AppIcon, Icon, SignalBars } from "@/icons/Icon";
 import { ago } from "@/lib/format";
 import { useMedia } from "@/lib/prefs";
 
@@ -56,7 +57,7 @@ export function Phone({ device }: { device: Device }) {
             </GlassText>
           </div>
         ) : (
-          <DeviceIcon kind={device.kind} size={118} className="my-3 opacity-90 drop-shadow-[0_8px_18px_rgb(0_14_22/0.4)]" />
+          <DeviceArt kind={device.kind} seed={device.id} size={160} off={!device.reachable} className="my-1" />
         )}
       </div>
 

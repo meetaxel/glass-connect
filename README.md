@@ -42,10 +42,11 @@ Glass Connect does not ship a KDE Connect daemon. It is a front end for the one 
 
 | Release | What it is |
 | --- | --- |
-| [v1.1.0](https://github.com/meetaxel/glass-connect/releases/tag/v1.1.0) | Current. Reworked glass controls, icons, toolbar and sheets, plus a cleaner sidebar and empty states. |
+| [v1.2.0](https://github.com/meetaxel/glass-connect/releases/tag/v1.2.0) | Current. Device artwork drawn per device, crisp tab labels, working clipboard send on Electron 45, laptop/desktop detection, new icon set, and an `install.sh` for the desktop. |
+| [v1.1.0](https://github.com/meetaxel/glass-connect/releases/tag/v1.1.0) | Reworked glass controls, icons, toolbar and sheets, plus a cleaner sidebar and empty states. |
 | [v1.0.0](https://github.com/meetaxel/glass-connect/releases/tag/v1.0.0) | First release, the original interface. |
 
-Both are built and packaged on their own; package files carry the version in their names. `main` holds v1.1.0.
+Both are built and packaged on their own; package files carry the version in their names. `main` holds v1.2.0.
 
 ## Install from a release
 
@@ -54,7 +55,7 @@ Grab a file from [Releases](https://github.com/meetaxel/glass-connect/releases).
 ### Debian, Ubuntu, Mint (.deb)
 
 ```bash
-sudo apt install ./glass-connect_1.1.0_amd64.deb
+sudo apt install ./glass-connect_1.2.0_amd64.deb
 ```
 
 `apt` pulls in the dependencies. Afterwards the app is in your application menu as **Glass Connect**, and `glass-connect` works in a terminal.
@@ -62,8 +63,8 @@ sudo apt install ./glass-connect_1.1.0_amd64.deb
 ### AppImage (any distribution)
 
 ```bash
-chmod +x glass-connect-1.1.0-x86_64.AppImage
-./glass-connect-1.1.0-x86_64.AppImage
+chmod +x glass-connect-1.2.0-x86_64.AppImage
+./glass-connect-1.2.0-x86_64.AppImage
 ```
 
 Ubuntu 24.04 does not ship libfuse2, which AppImages need: `sudo apt install libfuse2t64`.
@@ -73,7 +74,7 @@ Ubuntu 24.04 does not ship libfuse2, which AppImages need: `sudo apt install lib
 Not in the Snap Store yet. Install the file from the release directly:
 
 ```bash
-sudo snap install --dangerous glass-connect_1.1.0_amd64.snap
+sudo snap install --dangerous glass-connect_1.2.0_amd64.snap
 ```
 
 The snap uses classic confinement, because it has to reach `org.kde.kdeconnect` on the session bus.

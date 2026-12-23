@@ -21,16 +21,20 @@ interface TabsProps<T extends string> {
 }
 
 const LOOKS = {
-  bar: { width: 124, height: 46, bulge: 8 },
+  bar: { width: 124, height: 46, bulge: 7 },
   dock: { width: 82, height: 60, bulge: 6 },
   inset: { width: 92, height: 36, bulge: 5 },
 };
 
-const LENS = { bezel: 13, depth: 14, magnify: 1.05, blur: 0, saturate: 1.15, dispersion: 0.025 };
+const LENS = { bezel: 7, depth: 5, magnify: 1, blur: 0, saturate: 1.25, dispersion: 0.02 };
 
 /**
- * A segmented bar whose selection is a drop of glass. It lifts off, magnifies the
- * labels it passes over, stretches with speed, and can be dragged between tabs.
+ * A segmented bar whose selection is a drop of glass. It lifts off, stretches with
+ * speed, and can be dragged between tabs.
+ *
+ * Labels are never seen through the drop, because refracting small text only smears
+ * it. The glass bends the bar and the wallpaper; the words are drawn crisply above
+ * it, at the same size and place, every pixel once.
  */
 export function Tabs<T extends string>({ label, items, value, onChange, look = "bar" }: TabsProps<T>) {
   const { width: W, height: H, bulge } = LOOKS[look];
@@ -49,7 +53,15 @@ export function Tabs<T extends string>({ label, items, value, onChange, look = "
   const scaleX = useTransform([lift, speed], ([l, v]: number[]) => (0.86 + 0.14 * l) * (1 + Math.min(0.24, Math.abs(v) / 7000)));
   const scaleY = useTransform([lift, speed], ([l, v]: number[]) => (0.8 + 0.2 * l) * (1 - Math.min(0.12, Math.abs(v) / 14000)));
   const rest = useTransform(lift, [0, 0.6], [1, 0]);
-  const reveal = useTransform(x, (px) => `inset(0 ${total - px - W}px 0 ${px}px round 999px)`);
+  // How far the accent labels reach from the middle of the selection. While the drop
+  // is lifted this covers all of the glass, so it never has a letter to bend.
+  const reach = useTransform([lift, scaleX], ([l, sx]: number[]) => W / 2 + Math.max(0, l) * ((W / 2 + bulge) * sx - W / 2));
+  // The plain labels have a hole exactly where the accent labels show.
+  const hole = useTransform([x, reach], ([px, half]: number[]) => {
+    const from = px + W / 2 - half;
+    return `linear-gradient(90deg, #000 ${from}px, #0000 ${from}px ${from + half * 2}px, #000 ${from + half * 2}px)`;
+  });
+  const window_ = useTransform([x, reach], ([px, half]: number[]) => `inset(0 ${total - px - W / 2 - half}px 0 ${px + W / 2 - half}px)`);
 
   const first = useRef(true);
   const previousWidth = useRef(W);
@@ -111,19 +123,22 @@ export function Tabs<T extends string>({ label, items, value, onChange, look = "
     bar.current?.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
   };
 
-  const face = (item: TabItem<T>) => (
-    <>
+  const faces = items.map((item) => (
+    <span
+      key={item.id}
+      className={cn(
+        "flex h-full shrink-0 items-center justify-center gap-[6px] font-[560]",
+        look === "dock" && "flex-col gap-0.5 text-caption",
+      )}
+      style={{ width: W }}
+    >
       {item.icon && <Icon name={item.icon} size={look === "dock" ? 23 : 17} />}
       <span className="relative">
         {item.label}
         {item.badge && <i className="absolute -top-0.5 -right-2 size-[6px] rounded-full bg-accent" />}
       </span>
-    </>
-  );
-  const cell = cn(
-    "flex h-full shrink-0 items-center justify-center gap-[6px] font-[560]",
-    look === "dock" && "flex-col gap-0.5 text-caption",
-  );
+    </span>
+  ));
 
   const inner = (
     <div
@@ -143,29 +158,8 @@ export function Tabs<T extends string>({ label, items, value, onChange, look = "
         className="absolute rounded-full bg-ink/12 shadow-[inset_0_0.5px_1px_rgb(255_255_255/0.4)]"
         style={{ x, opacity: rest, left: pad, top: pad, width: W, height: H - pad * 2 }}
       />
-      <div className="relative flex h-full">
-        {items.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={item.id === value}
-            tabIndex={item.id === value ? 0 : -1}
-            className={cn(cell, "rounded-full")}
-            style={{ width: W }}
-            onClick={() => !swallowClick.current && onChange(item.id)}
-          >
-            {face(item)}
-          </button>
-        ))}
-      </div>
-      {/* The same labels in the accent colour, showing only where the drop is. */}
-      <motion.div aria-hidden className="pointer-events-none absolute flex text-accent-ink" style={{ inset: pad, clipPath: reveal }}>
-        {items.map((item) => (
-          <span key={item.id} className={cell} style={{ width: W }}>
-            {face(item)}
-          </span>
-        ))}
+      <motion.div aria-hidden className="relative flex h-full" style={{ maskImage: hole }}>
+        {faces}
       </motion.div>
       {!still && (
         <motion.div
@@ -187,6 +181,25 @@ export function Tabs<T extends string>({ label, items, value, onChange, look = "
           <Glass material="clear" radius="full" lens optics={LENS} className="h-full" />
         </motion.div>
       )}
+      <motion.div aria-hidden className="pointer-events-none absolute text-accent-ink" style={{ inset: pad, clipPath: window_ }}>
+        <div className="flex h-full">{faces}</div>
+      </motion.div>
+      {/* The controls themselves: invisible, on top, so focus rings are never hidden. */}
+      <div className="absolute flex" style={{ inset: pad }}>
+        {items.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={item.id === value}
+            aria-label={item.badge ? `${item.label}, unread` : item.label}
+            tabIndex={item.id === value ? 0 : -1}
+            className="h-full shrink-0 rounded-full"
+            style={{ width: W }}
+            onClick={() => !swallowClick.current && onChange(item.id)}
+          />
+        ))}
+      </div>
     </div>
   );
 
@@ -199,7 +212,8 @@ export function Tabs<T extends string>({ label, items, value, onChange, look = "
     );
   }
   return (
-    <Glass radius="full" style={size} className="no-drag">
+    // Content scrolls under the dock, so it is frosted enough to keep that unreadable.
+    <Glass material={look === "dock" ? "thick" : "regular"} radius="full" style={size} className="no-drag">
       {inner}
     </Glass>
   );

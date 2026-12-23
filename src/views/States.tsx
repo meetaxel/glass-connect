@@ -2,7 +2,8 @@ import { useState } from "react";
 import { act, useApp } from "@/backend/store";
 import type { Device } from "@/backend/types";
 import { Glass } from "@/glass/Glass";
-import { DeviceIcon, Icon, Ring, type GlyphName } from "@/icons/Icon";
+import { DeviceArt } from "@/icons/DeviceArt";
+import { Icon, Ring, type GlyphName } from "@/icons/Icon";
 
 export function Blank({ icon, title, text, busy }: { icon: GlyphName; title: string; text: string; busy?: boolean }) {
   return (
@@ -49,7 +50,7 @@ export function Pairing({ device }: { device: Device }) {
   return (
     <div className="grid h-full min-h-96 place-items-center">
       <Glass as="section" radius={38} className="w-[min(420px,100%)]" contentClassName="flex flex-col items-center px-9 py-9 text-center" aria-label={`Pair with ${device.name}`}>
-        <DeviceIcon kind={device.kind} size={64} />
+        <DeviceArt kind={device.kind} seed={device.id} size={128} />
         {waiting ? (
           <>
             <h1 className="mt-4 text-title font-semibold">Accept on {device.name}</h1>

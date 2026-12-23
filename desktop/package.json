@@ -1,7 +1,7 @@
 {
   "name": "glass-connect",
   "productName": "Glass Connect",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A liquid glass front end for KDE Connect",
   "homepage": "https://kdeconnect.kde.org",
   "author": "Glass Connect contributors <glass-connect@localhost>",
@@ -12,7 +12,7 @@
   "scripts": {
     "start": "npm run ui && electron .",
     "ui": "npm --prefix .. run build && mkdir -p ui && cp ../dist/index.html ui/index.html",
-    "test": "node --test test/",
+    "test": "node --test test/unit.test.js",
     "dist": "npm run ui && electron-builder --linux deb --publish never",
     "dist:appimage": "npm run ui && electron-builder --linux AppImage --publish never",
     "dist:snap": "npm run ui && electron-builder --linux snap --publish never"

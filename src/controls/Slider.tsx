@@ -72,7 +72,7 @@ function useRange({ label, value, max, step = max / 20, onInput, onCommit, text,
   };
 }
 
-const LENS = { bezel: 14, depth: 16, magnify: 1.04, blur: 0, saturate: 1.15, dispersion: 0.025 };
+const LENS = { bezel: 14, depth: 20, magnify: 1.05, blur: 0, saturate: 1.2, dispersion: 0.05 };
 
 /** A track with a knob that turns to glass while it is held. */
 export function Slider({ from, to, ...props }: RangeProps & { from?: ReactNode; to?: ReactNode }) {

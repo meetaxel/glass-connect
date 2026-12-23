@@ -55,4 +55,11 @@ export function initials(name: string) {
   return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : "")).toUpperCase();
 }
 
+/** Shortens a long file name in the middle, so its start and extension stay readable. */
+export function shorten(name: string, max = 30) {
+  if (name.length <= max) return name;
+  const tail = name.slice(-11);
+  return `${name.slice(0, max - tail.length - 1).trimEnd()}…${tail.trimStart()}`;
+}
+
 export const isLink = (text: string) => /^(https?:\/\/|www\.)\S+$/i.test(text.trim());

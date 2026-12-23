@@ -62,18 +62,28 @@ export class KdeConnect extends EventEmitter {
    * @param transfers  Transfers from ./transfers.js, or null
    * @param publish    Turns a local file path into a URL the window may load
    */
-  constructor({ bus, transfers = null, publish = (path) => pathToFileURL(path).href, chooseFiles = async () => [], openPath = async () => {} }) {
+  constructor({
+    bus,
+    transfers = null,
+    publish = (path) => pathToFileURL(path).href,
+    chooseFiles = async () => [],
+    openPath = async () => {},
+    readClipboard = async () => "",
+  }) {
     super();
     this.bus = bus;
     this.transfers = transfers;
     this.publish = publish;
     this.chooseFiles = chooseFiles;
     this.open = openPath;
+    this.readClipboard = readClipboard;
     this.contacts = new Contacts();
     this.devices = new Map();
     this.daemon = { status: "connecting", version: null, name: "", addresses: [] };
     /** Devices we have asked to pair. Daemons before 23.04 do not report this. */
     this.asked = new Set();
+    /** Devices whose storage we are waiting for. */
+    this.mounting = new Set();
     this.threads = new Map();
     this.timers = new Map();
     this.received = new Set();
@@ -195,7 +205,8 @@ export class KdeConnect extends EventEmitter {
       key,
       setTimeout(() => {
         this.timers.delete(key);
-        Promise.resolve(run()).catch((error) => this.emit("trouble", error));
+        // A plugin can unload between its signal and our question. That is not trouble.
+        Promise.resolve(run()).catch((error) => isMissing(error) || this.emit("trouble", error));
       }, wait),
     );
   }
@@ -334,7 +345,12 @@ export class KdeConnect extends EventEmitter {
   }
 
   async readStorage(id) {
-    if (!(await this.plugin(id, "sftp", "isMounted"))) return { storage: blankStorage() };
+    if (!(await this.plugin(id, "sftp", "isMounted"))) {
+      // A failed mount also says "unmounted". Keep the reason, or the window would
+      // take the silence as a fresh start and ask again, forever.
+      const error = this.devices.get(id)?.storage.error ?? null;
+      return { storage: { ...blankStorage(), mounting: this.mounting.has(id), error } };
+    }
     const folders = await this.plugin(id, "sftp", "getDirectories");
     let places = Object.entries(folders).map(([path, name]) => ({ name: String(name), path }));
     if (!places.length) places = [{ name: "Files", path: await this.plugin(id, "sftp", "mountPoint") }];
@@ -614,7 +630,9 @@ export class KdeConnect extends EventEmitter {
 
       case "pair":
         this.asked.add(id);
-        this.patch(id, { pair: "requested" });
+        // Since protocol 8 the key depends on the time of the request, so the one we
+        // hold is stale. Show none until the daemon reports the real one.
+        this.patch(id, { pair: "requested", verificationKey: null });
         await this.first(devicePath(id), DEVICE, ["requestPairing", "requestPair"]);
         return this.soon(`device ${id}`, () => this.refresh(id), 200);
       case "accept-pair":
@@ -645,7 +663,7 @@ export class KdeConnect extends EventEmitter {
         return this.notice("photo", `Camera is open on ${name}`);
       }
       case "send-clipboard":
-        await this.plugin(id, "clipboard", "sendClipboard");
+        await this.sendClipboard(id);
         return this.notice("clipboard", `Clipboard sent to ${name}`);
 
       case "share-text": {
@@ -697,8 +715,11 @@ export class KdeConnect extends EventEmitter {
         return this.notice("command", `Ran “${device?.commands.find((c) => c.key === a.key)?.name ?? "command"}”`);
 
       case "mount": {
+        if (this.mounting.has(id)) return;
+        this.mounting.add(id);
         this.patch(id, (d) => ({ storage: { ...d.storage, mounting: true, error: null } }));
         const ok = await this.plugin(id, "sftp", "mountAndWait").catch(() => false);
+        this.mounting.delete(id);
         if (ok) return this.patch(id, await this.readStorage(id));
         const reason = await this.plugin(id, "sftp", "getMountError").catch(() => "");
         return this.patch(id, { storage: { ...blankStorage(), error: reason || "The phone did not answer. Unlock it and try again." } });
@@ -745,11 +766,27 @@ export class KdeConnect extends EventEmitter {
 
       case "set-name":
         await this.ask(ROOT, DAEMON, "setAnnouncedName", "s", [a.name]);
-        return this.setDaemon({ name: a.name });
+        // Newer versions drop some punctuation. Show what others will actually see.
+        return this.setDaemon({ name: await this.ask(ROOT, DAEMON, "announcedName") });
       case "set-addresses":
         await this.bus.set(SERVICE, ROOT, DAEMON, "customDevices", "as", a.addresses);
         this.setDaemon({ addresses: a.addresses });
         return this.ask(ROOT, DAEMON, "forceOnNetworkChange");
+    }
+  }
+
+  /**
+   * KDE Connect before 23.04 has no call for this. Android puts text shared with it
+   * straight onto its clipboard, so sharing the text does the same job there.
+   */
+  async sendClipboard(id) {
+    try {
+      await this.plugin(id, "clipboard", "sendClipboard");
+    } catch (error) {
+      if (!isMissing(error)) throw error;
+      const text = await this.readClipboard();
+      if (!text) throw new Error("there is no text on the clipboard");
+      await this.plugin(id, "share", "shareText", "s", [text]);
     }
   }
 

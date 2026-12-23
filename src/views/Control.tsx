@@ -240,7 +240,7 @@ function Round({ icon, label, title, active, onClick }: RoundProps) {
 
 /** Says what is on the clipboard without showing it, since it could be a password. */
 const describe = (text: string | null) => {
-  if (!text) return "Send what you copied";
+  if (!text) return "What you copied";
   if (isLink(text)) return text.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
   return `${text.length} ${text.length === 1 ? "character" : "characters"} of text`;
 };

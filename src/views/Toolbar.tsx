@@ -2,7 +2,8 @@ import { act, backend, isActive, useApp } from "@/backend/store";
 import type { Device } from "@/backend/types";
 import { Tabs, type TabItem } from "@/controls/Tabs";
 import { Glass } from "@/glass/Glass";
-import { DeviceIcon, Icon, type GlyphName } from "@/icons/Icon";
+import { DeviceArt } from "@/icons/DeviceArt";
+import { Icon, type GlyphName } from "@/icons/Icon";
 import { cn } from "@/utils/cn";
 
 export type View = "control" | "messages" | "files" | "trackpad";
@@ -41,8 +42,8 @@ export function Toolbar({ device, view, onView, narrow, phone, onDevices, onOpti
     <header className="drag relative z-20 grid h-[46px] shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3">
       <div className="flex min-w-0">
         {narrow && (
-          <Glass as="button" radius="full" className="h-[46px] min-w-0" contentClassName="flex items-center gap-2 px-4" aria-label="Show devices" onClick={onDevices}>
-            <DeviceIcon kind={device?.kind ?? "phone"} size={20} />
+          <Glass as="button" radius="full" className="h-[46px] min-w-0" contentClassName="flex items-center gap-1.5 pr-4 pl-2.5" aria-label="Show devices" onClick={onDevices}>
+            <DeviceArt kind={device?.kind ?? "phone"} seed={device?.id} size={30} />
             {phone && <b className="truncate font-semibold">{device?.name ?? "Devices"}</b>}
             <Icon name="chevron_down" size={12} className="opacity-70" />
           </Glass>

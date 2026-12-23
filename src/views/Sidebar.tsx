@@ -1,7 +1,10 @@
 import { act, useApp } from "@/backend/store";
 import type { Device, DeviceKind } from "@/backend/types";
 import { Glass } from "@/glass/Glass";
-import { Battery, DeviceIcon, Icon } from "@/icons/Icon";
+import { DeviceArt } from "@/icons/DeviceArt";
+import { Battery, Icon } from "@/icons/Icon";
+import { usePrefs, useTone } from "@/lib/prefs";
+import { thumbFor } from "@/lib/wallpapers";
 import { cn } from "@/utils/cn";
 import { WindowButtons } from "./Toolbar";
 
@@ -19,6 +22,10 @@ export function Sidebar({ selected, onSelect, onAdd, onSettings }: SidebarProps)
   const devices = useApp((s) => s.devices);
   const name = useApp((s) => s.daemon.name);
   const buttonsLeft = useApp((s) => s.desktop?.buttons.side === "left");
+  const chassis = useApp((s) => s.desktop?.chassis);
+  const desktopPicture = useApp((s) => s.desktop?.wallpaper);
+  const tone = useTone();
+  const picture = thumbFor(usePrefs().wallpaper, tone, desktopPicture);
   const paired = devices
     .filter((d) => d.pair === "paired")
     .sort(
@@ -57,8 +64,8 @@ export function Sidebar({ selected, onSelect, onAdd, onSettings }: SidebarProps)
         )}
       </nav>
 
-      <footer className="m-2.5 flex items-center gap-3 rounded-[18px] bg-ink/6 py-2 pr-2 pl-3 [corner-shape:superellipse(1.4)]">
-        <Icon name="device_desktop" size={20} className="opacity-80" />
+      <footer className="m-2.5 flex items-center gap-2.5 rounded-[18px] bg-ink/6 py-2 pr-2 pl-2 [corner-shape:superellipse(1.4)]">
+        <DeviceArt kind={chassis ?? "desktop"} size={40} image={picture} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{name || "This computer"}</p>
           <p className="text-caption text-ink/72">This computer</p>
@@ -87,20 +94,13 @@ function Row({ device: d, on, onSelect }: { device: Device; on: boolean; onSelec
         type="button"
         aria-current={on || undefined}
         className={cn(
-          "flex w-full items-center gap-3 rounded-[17px] py-2 pr-3 pl-2 text-left transition-colors [corner-shape:superellipse(1.4)]",
-          on ? "bg-ink/11" : "hover:bg-ink/6",
+          "flex w-full items-center gap-2.5 rounded-[18px] py-1.5 pr-3 pl-1.5 text-left transition-colors [corner-shape:superellipse(1.4)]",
+          on ? "bg-ink/12 shadow-[inset_0_0.5px_0.5px_rgb(255_255_255/0.5)]" : "hover:bg-ink/6",
           !d.reachable && !on && "opacity-75",
         )}
         onClick={() => onSelect(d.id)}
       >
-        <span
-          className={cn(
-            "grid size-9 shrink-0 place-items-center rounded-[11px] transition-colors [corner-shape:superellipse(1.4)]",
-            on ? "bg-accent text-white shadow-[inset_0_1px_0.5px_rgb(255_255_255/0.4)]" : "bg-ink/10",
-          )}
-        >
-          <DeviceIcon kind={d.kind} size={21} />
-        </span>
+        <DeviceArt kind={d.kind} seed={d.id} size={44} off={!d.reachable} />
         <span className="min-w-0 flex-1">
           <span className="block truncate font-semibold">{d.name}</span>
           <span className="block truncate text-caption text-ink/72">{status(d)}</span>
